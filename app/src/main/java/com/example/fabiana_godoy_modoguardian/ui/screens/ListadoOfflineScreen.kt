@@ -1,6 +1,7 @@
 package com.example.fabiana_godoy_modoguardian.ui.screens
 
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,12 +33,17 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.fabiana_godoy_modoguardian.db.UsuarioEntity
+import com.example.fabiana_godoy_modoguardian.navigation.Routes
 import com.example.fabiana_godoy_modoguardian.ui.components.ImagenInteligente
+import com.example.fabiana_godoy_modoguardian.ui.components.InsercodeBottomBar
 import com.example.fabiana_godoy_modoguardian.viewmodel.UsuarioViewModel
 
 // Pantalla que lista de forma reactiva los usuarios persistidos en la base de datos ROOM.
@@ -43,17 +52,25 @@ import com.example.fabiana_godoy_modoguardian.viewmodel.UsuarioViewModel
 fun ListadoOfflineScreen(
     usuarioViewModel: UsuarioViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToApi: () -> Unit,
+    onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val usuariosList by usuarioViewModel.usuariosList.collectAsState(initial = emptyList())
+    var selectedUsuario by remember { mutableStateOf<UsuarioEntity?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Registros Offline (ROOM)") },
+                title = { Text("Eventos & Historial (ROOM)") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onNavigateToApi) {
+                        Icon(Icons.Default.Cloud, contentDescription = "Ver API Rest")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -61,6 +78,9 @@ fun ListadoOfflineScreen(
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
+        },
+        bottomBar = {
+            InsercodeBottomBar(currentRoute = Routes.LISTADO, onNavigate = onNavigate)
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
@@ -73,7 +93,7 @@ fun ListadoOfflineScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "No hay registros en la base de datos ROOM.",
+                    text = "No hay eventos registrados en ROOM.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -87,20 +107,59 @@ fun ListadoOfflineScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(usuariosList) { usuario ->
-                    UsuarioCardItem(usuario = usuario)
+                    UsuarioCardItem(
+                        usuario = usuario,
+                        onClick = { selectedUsuario = usuario }
+                    )
                 }
             }
+        }
+
+        // Diálogo de Detalles del Evento / Registro (Mockup Insercode)
+        selectedUsuario?.let { usuario ->
+            val uri = usuario.fotoPath?.let { Uri.parse(it) }
+            AlertDialog(
+                onDismissRequest = { selectedUsuario = null },
+                title = { Text("Detalles del Evento") },
+                text = {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        ImagenInteligente(fotoUri = uri)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(text = "Guardia: ${usuario.nombre}", fontWeight = FontWeight.Bold)
+                        Text(text = "Correo: ${usuario.correo}")
+                        Text(text = "Puesto: ${usuario.direccion}")
+                        Text(text = "Registro: ${usuario.fechaRegistro}")
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "ESTADO: CONFIRMADA • EVIDENCIA GUARDADA",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { selectedUsuario = null }) {
+                        Text("Cerrar")
+                    }
+                }
+            )
         }
     }
 }
 
 // Tarjeta individual para presentar los datos de cada registro de ROOM.
 @Composable
-private fun UsuarioCardItem(usuario: UsuarioEntity) {
+private fun UsuarioCardItem(usuario: UsuarioEntity, onClick: () -> Unit) {
     val uri = usuario.fotoPath?.let { Uri.parse(it) }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -131,7 +190,7 @@ private fun UsuarioCardItem(usuario: UsuarioEntity) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = if (usuario.modoEspecial) "Modo Premium" else "Modo Estándar",
+                    text = if (usuario.modoEspecial) "Modo Premium • Cámara OK" else "Modo Estándar",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (usuario.modoEspecial) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline

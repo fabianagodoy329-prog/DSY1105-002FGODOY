@@ -22,12 +22,16 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fabiana_godoy_modoguardian.navigation.NavigationEvent
 import com.example.fabiana_godoy_modoguardian.navigation.NavigationViewModel
 import com.example.fabiana_godoy_modoguardian.navigation.Routes
+import com.example.fabiana_godoy_modoguardian.ui.screens.ApiScreen
+import com.example.fabiana_godoy_modoguardian.ui.screens.CamarasScreen
 import com.example.fabiana_godoy_modoguardian.ui.screens.HomeScreen
 import com.example.fabiana_godoy_modoguardian.ui.screens.ListadoOfflineScreen
 import com.example.fabiana_godoy_modoguardian.ui.screens.LoginScreen
+import com.example.fabiana_godoy_modoguardian.ui.screens.PerfilScreen
 import com.example.fabiana_godoy_modoguardian.ui.screens.RegistroIntegralScreen
 import com.example.fabiana_godoy_modoguardian.ui.screens.ResumenScreen
 import com.example.fabiana_godoy_modoguardian.ui.theme.Fabiana_Godoy_modoguardianTheme
+import com.example.fabiana_godoy_modoguardian.viewmodel.ApiViewModel
 import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 import com.example.fabiana_godoy_modoguardian.viewmodel.UsuarioViewModel
 
@@ -59,6 +63,7 @@ fun ModoGuardianApp() {
     val navigationViewModel: NavigationViewModel = viewModel()
     val loginViewModel: LoginViewModel = viewModel()
     val usuarioViewModel: UsuarioViewModel = viewModel()
+    val apiViewModel: ApiViewModel = viewModel()
 
     // recolección reactiva de eventos de navegación emitidos con sharedflow
     LaunchedEffect(Unit) {
@@ -93,15 +98,23 @@ fun ModoGuardianApp() {
             )
         }
 
-        // ruuta de pantalla principal
+        // ruta de pantalla principal (Inicio)
         composable(Routes.HOME) {
             HomeScreen(
                 loginViewModel = loginViewModel,
-                navigationViewModel = navigationViewModel
+                navigationViewModel = navigationViewModel,
+                onNavigate = { route -> navigationViewModel.navigateTo(route) }
             )
         }
 
-        // ruta de registro integral romm + cámara + galería + datastore
+        // ruta de cámaras asignadas (Cámaras)
+        composable(Routes.CAMARAS) {
+            CamarasScreen(
+                onNavigate = { route -> navigationViewModel.navigateTo(route) }
+            )
+        }
+
+        // ruta de registro integral room + cámara + galería + datastore
         composable(Routes.REGISTRO) {
             RegistroIntegralScreen(
                 usuarioViewModel = usuarioViewModel,
@@ -119,15 +132,38 @@ fun ModoGuardianApp() {
             )
         }
 
-        // ruta de listado offline en ROOM
+        // ruta de listado offline en ROOM (Eventos)
         composable(Routes.LISTADO) {
             ListadoOfflineScreen(
                 usuarioViewModel = usuarioViewModel,
-                onNavigateBack = { navigationViewModel.navigateBack() }
+                onNavigateBack = { navigationViewModel.navigateBack() },
+                onNavigateToApi = { navigationViewModel.navigateTo(Routes.API) },
+                onNavigate = { route -> navigationViewModel.navigateTo(route) }
+            )
+        }
+
+        // ruta de Api rest / Alertas (Alertas)
+        composable(Routes.API) {
+            ApiScreen(
+                apiViewModel = apiViewModel,
+                onNavigateBack = { navigationViewModel.navigateBack() },
+                onNavigate = { route -> navigationViewModel.navigateTo(route) }
+            )
+        }
+
+        // ruta de perfil de usuario (Perfil)
+        composable(Routes.PERFIL) {
+            PerfilScreen(
+                loginViewModel = loginViewModel,
+                onNavigate = { route -> navigationViewModel.navigateTo(route) },
+                onLogout = {
+                    navigationViewModel.navigateTo(
+                        route = Routes.LOGIN,
+                        popUpToRoute = Routes.HOME,
+                        inclusive = true
+                    )
+                }
             )
         }
     }
 }
-
-
-//

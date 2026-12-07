@@ -20,4 +20,7 @@ object Routes {
     const val REGISTRO = "registro"
     const val RESUMEN = "resumen"
     const val LISTADO = "listado"
+    const val API = "api"
+    const val CAMARAS = "camaras"
+    const val PERFIL = "perfil"
 }

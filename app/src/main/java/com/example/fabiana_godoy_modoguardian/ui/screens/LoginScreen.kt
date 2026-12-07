@@ -156,21 +156,30 @@ private fun CompactLoginLayout(
         Image(
             painter = painterResource(id = R.drawable.logo),
             contentDescription = "Logo Modo Guardián",
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(100.dp)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Encabezado de bienvenida
         Text(
-            text = "Modo Guardián",
-            style = MaterialTheme.typography.headlineMedium,
+            text = "INSERCODE • SEGURIDAD INTEGRAL",
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Encabezado de bienvenida (Mockup Insercode)
         Text(
-            text = "Sistema de Control de Acceso y Seguridad",
+            text = "Modo Guardian",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Text(
+            text = "Ingresa a tu turno de monitoreo",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -185,6 +194,15 @@ private fun CompactLoginLayout(
             onPasswordChange = onPasswordChange,
             onLoginClick = onLoginClick,
             modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "🔒 Protegido con encriptación de extremo a extremo",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+            textAlign = TextAlign.Center
         )
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
@@ -29,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,15 +41,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.fabiana_godoy_modoguardian.model.Role
 import com.example.fabiana_godoy_modoguardian.model.User
 import com.example.fabiana_godoy_modoguardian.navigation.NavigationViewModel
 import com.example.fabiana_godoy_modoguardian.navigation.Routes
-import com.example.fabiana_godoy_modoguardian.ui.theme.Fabiana_Godoy_modoguardianTheme
+import com.example.fabiana_godoy_modoguardian.ui.components.InsercodeBottomBar
 import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 
 // Pantalla principal Home.
@@ -57,6 +59,7 @@ import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 fun HomeScreen(
     loginViewModel: LoginViewModel,
     navigationViewModel: NavigationViewModel,
+    onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by loginViewModel.uiState.collectAsState()
@@ -87,6 +90,12 @@ fun HomeScreen(
                 }
             )
         },
+        bottomBar = {
+            InsercodeBottomBar(
+                currentRoute = Routes.HOME,
+                onNavigate = onNavigate
+            )
+        },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
         Column(
@@ -98,6 +107,14 @@ fun HomeScreen(
             if (user != null) {
                 // Tarjeta de información del usuario y su rol
                 UserInfoHeader(user = user)
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Tarjeta de Estado General (Mockup Insercode)
+                EstadoGeneralCard(
+                    onNavigateToListado = { navigationViewModel.navigateTo(Routes.LISTADO) },
+                    onNavigateToApi = { navigationViewModel.navigateTo(Routes.API) }
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -138,6 +155,82 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EstadoGeneralCard(onNavigateToListado: () -> Unit, onNavigateToApi: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "ESTADO GENERAL",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "• GUARDIÁN OS v2.4",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                EstadoMetricBox("TOTAL", "12", "Cámaras", Modifier.weight(1f))
+                EstadoMetricBox("ACTIVAS", "11", "En línea", Modifier.weight(1f), Color(0xFF10B981))
+                EstadoMetricBox("ATENCIÓN", "1", "Mantención", Modifier.weight(1f), Color(0xFFF59E0B))
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onNavigateToListado,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Historial ROOM")
+                }
+                OutlinedButton(
+                    onClick = onNavigateToApi,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("Reportes API")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EstadoMetricBox(label: String, value: String, sub: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Surface(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+            Text(text = sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -253,7 +346,7 @@ private fun SupervisorDashboard(onNavigateToRegistro: () -> Unit) {
     ) {
         item {
             Text(
-                text = "Panel de Monitoreo de Supervisión",
+                text = "Panel de Supervisión de Turno",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -261,24 +354,17 @@ private fun SupervisorDashboard(onNavigateToRegistro: () -> Unit) {
         }
         item {
             ActionCard(
-                title = "Registro de Inspección con Cámara",
-                description = "Registrar fotos de rondas e historial guardado en ROOM.",
-                icon = Icons.Default.CameraAlt,
+                title = "Registro Integral con Cámara y ROOM",
+                description = "Nuevo registro de guardia, validaciones y modo especial.",
+                icon = Icons.Default.Storage,
                 onClick = onNavigateToRegistro
             )
         }
         item {
             ActionCard(
-                title = "Rondas de Guardia en Vivo",
-                description = "Supervisar el estado de patrulla de los operadores en terreno.",
-                icon = Icons.Default.CheckCircle
-            )
-        }
-        item {
-            ActionCard(
-                title = "Centro de Alertas de Incidencias",
-                description = "Revisar reportes críticos ingresados por la guardia.",
-                icon = Icons.Default.Warning
+                title = "Monitoreo de Cámaras",
+                description = "Ver estado de dispositivos enlazados al perímetro.",
+                icon = Icons.Default.CameraAlt
             )
         }
     }
@@ -292,7 +378,7 @@ private fun OperadorDashboard(onNavigateToRegistro: () -> Unit) {
     ) {
         item {
             Text(
-                text = "Panel Operativo de Ronda de Guardia",
+                text = "Panel de Operador de Terreno",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -300,24 +386,17 @@ private fun OperadorDashboard(onNavigateToRegistro: () -> Unit) {
         }
         item {
             ActionCard(
-                title = "Capturar Foto de Ronda y Guardar en ROOM",
-                description = "Tomar foto con cámara o cargar desde galería y validar.",
-                icon = Icons.Default.CameraAlt,
+                title = "Registro de Ingreso y Turno (ROOM)",
+                description = "Captura de foto y validación de datos del guardia.",
+                icon = Icons.Default.Storage,
                 onClick = onNavigateToRegistro
             )
         }
         item {
             ActionCard(
-                title = "Registrar Punto de Ronda",
-                description = "Marcar checkpoint de presencia mediante escaneo de punto.",
-                icon = Icons.Default.CheckCircle
-            )
-        }
-        item {
-            ActionCard(
-                title = "Checklist de Entrega de Turno",
-                description = "Verificar equipamiento, radiofrecuencia y novedades.",
-                icon = Icons.AutoMirrored.Filled.Assignment
+                title = "Reporte de Incidentes",
+                description = "Enviar bitácora rápida desde ubicación actual.",
+                icon = Icons.Default.Warning
             )
         }
     }
@@ -328,17 +407,21 @@ private fun ActionCard(
     title: String,
     description: String,
     icon: ImageVector,
-    onClick: () -> Unit = {}
+    onClick: (() -> Unit)? = null
 ) {
     Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -346,13 +429,13 @@ private fun ActionCard(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 16.dp)
+                modifier = Modifier.size(28.dp)
             )
-
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -363,19 +446,5 @@ private fun ActionCard(
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenAdminPreview() {
-    Fabiana_Godoy_modoguardianTheme {
-        UserInfoHeader(
-            user = User(
-                email = "admin@guardian.test",
-                nombre = "Administrador Modo Guardián",
-                role = Role.ADMIN
-            )
-        )
     }
 }
