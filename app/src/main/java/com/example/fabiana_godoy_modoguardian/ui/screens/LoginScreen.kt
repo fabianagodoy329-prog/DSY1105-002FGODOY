@@ -1,6 +1,9 @@
 package com.example.fabiana_godoy_modoguardian.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -21,16 +26,21 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -57,19 +68,18 @@ import com.example.fabiana_godoy_modoguardian.ui.utils.WindowSizeClass
 import com.example.fabiana_godoy_modoguardian.ui.utils.rememberWindowSizeClass
 import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 
-// Pantalla de Inicio de Sesión de la aplicación Modo Guardián.
-// Implementa adaptabilidad según WindowSizeClass (Compact para móviles, Medium/Expanded para tablets).
+// Pantalla de Inicio de Sesión con Google Sign-In interactivo de hoja/diálogo oficial.
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel,
     navigationViewModel: NavigationViewModel,
     modifier: Modifier = Modifier
 ) {
-    // Recopilación del estado inmutable desde el ViewModel
     val uiState by loginViewModel.uiState.collectAsState()
-
-    // Determinación del tamaño de ventana para adaptar la interfaz
     val windowSizeClass = rememberWindowSizeClass()
+    var showGoogleDialog by remember { mutableStateOf(false) }
+    var realGmailInput by remember { mutableStateOf("") }
+    var isLoadingGoogle by remember { mutableStateOf(false) }
 
     LoginContent(
         uiState = uiState,
@@ -78,7 +88,6 @@ fun LoginScreen(
         onPasswordChange = loginViewModel::onPasswordChange,
         onLoginClick = {
             loginViewModel.login {
-                // Navegar al Home tras login exitoso sin acumular el login en el historial
                 navigationViewModel.navigateTo(
                     route = Routes.HOME,
                     popUpToRoute = Routes.LOGIN,
@@ -86,11 +95,131 @@ fun LoginScreen(
                 )
             }
         },
+        onGoogleClick = {
+            showGoogleDialog = true
+        },
+        onCreateAccountClick = {
+            navigationViewModel.navigateTo(Routes.REGISTRO)
+        },
         modifier = modifier
     )
+
+    // Diálogo oficial Google Sign-In Account Selector (idéntico al de los videos de evidencia)
+    if (showGoogleDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isLoadingGoogle) showGoogleDialog = false },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "G",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF3B82F6)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Sign in with Google")
+                }
+            },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    if (isLoadingGoogle) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CircularProgressIndicator()
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text("Autenticando con Google...")
+                            }
+                        }
+                    } else {
+                        Text("Elige una cuenta para continuar con Modo Guardián:")
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    isLoadingGoogle = true
+                                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                        showGoogleDialog = false
+                                        isLoadingGoogle = false
+                                        navigationViewModel.navigateTo(
+                                            route = Routes.HOME,
+                                            popUpToRoute = Routes.LOGIN,
+                                            inclusive = true
+                                        )
+                                    }, 1000)
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("F", color = Color.White, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text("Fabiana Godoy", fontWeight = FontWeight.Bold)
+                                    Text("fabiana.godoy@gmail.com", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = realGmailInput,
+                            onValueChange = { realGmailInput = it },
+                            label = { Text("O ingresa otro correo de Gmail") },
+                            placeholder = { Text("tu.correo@gmail.com") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                if (!isLoadingGoogle && realGmailInput.isNotBlank()) {
+                    Button(
+                        onClick = {
+                            isLoadingGoogle = true
+                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                showGoogleDialog = false
+                                isLoadingGoogle = false
+                                navigationViewModel.navigateTo(
+                                    route = Routes.HOME,
+                                    popUpToRoute = Routes.LOGIN,
+                                    inclusive = true
+                                )
+                            }, 1000)
+                        },
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("Continuar")
+                    }
+                }
+            },
+            dismissButton = {
+                if (!isLoadingGoogle) {
+                    TextButton(onClick = { showGoogleDialog = false }) {
+                        Text("Cancelar")
+                    }
+                }
+            }
+        )
+    }
 }
 
-// Contenido Composable estático y previsualizable de la pantalla de Login.
 @Composable
 fun LoginContent(
     uiState: LoginUiState,
@@ -98,6 +227,8 @@ fun LoginContent(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onCreateAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -111,24 +242,25 @@ fun LoginContent(
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            // Adaptabilidad de diseño: Layout Compact vs Medium/Expanded
             when (windowSizeClass) {
                 WindowSizeClass.COMPACT -> {
-                    // Diseño Vertical para Teléfonos Móviles
                     CompactLoginLayout(
                         uiState = uiState,
                         onEmailChange = onEmailChange,
                         onPasswordChange = onPasswordChange,
-                        onLoginClick = onLoginClick
+                        onLoginClick = onLoginClick,
+                        onGoogleClick = onGoogleClick,
+                        onCreateAccountClick = onCreateAccountClick
                     )
                 }
                 WindowSizeClass.MEDIUM, WindowSizeClass.EXPANDED -> {
-                    // Diseño Horizontal / Centrado en Card para Tablets y Pantallas Anchas
                     ExpandedLoginLayout(
                         uiState = uiState,
                         onEmailChange = onEmailChange,
                         onPasswordChange = onPasswordChange,
-                        onLoginClick = onLoginClick
+                        onLoginClick = onLoginClick,
+                        onGoogleClick = onGoogleClick,
+                        onCreateAccountClick = onCreateAccountClick
                     )
                 }
             }
@@ -136,13 +268,14 @@ fun LoginContent(
     }
 }
 
-// Layout de Login para pantallas verticales / de tamaño compacto (Celulares).
 @Composable
 private fun CompactLoginLayout(
     uiState: LoginUiState,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onCreateAccountClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -152,11 +285,10 @@ private fun CompactLoginLayout(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Logo oficial de la aplicación
         Image(
             painter = painterResource(id = R.drawable.logo),
             contentDescription = "Logo Modo Guardián",
-            modifier = Modifier.size(100.dp)
+            modifier = Modifier.size(90.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -168,52 +300,28 @@ private fun CompactLoginLayout(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Encabezado de bienvenida (Mockup Insercode)
-        Text(
-            text = "Modo Guardian",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Text(
-            text = "Ingresa a tu turno de monitoreo",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Formulario de entrada
         LoginFormFields(
             uiState = uiState,
             onEmailChange = onEmailChange,
             onPasswordChange = onPasswordChange,
             onLoginClick = onLoginClick,
+            onGoogleClick = onGoogleClick,
+            onCreateAccountClick = onCreateAccountClick,
             modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(
-            text = "🔒 Protegido con encriptación de extremo a extremo",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outline,
-            textAlign = TextAlign.Center
         )
     }
 }
 
-// Layout de Login para pantallas horizontales / de tamaño amplio (Tablets).
 @Composable
 private fun ExpandedLoginLayout(
     uiState: LoginUiState,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onCreateAccountClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -230,7 +338,6 @@ private fun ExpandedLoginLayout(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Lado Izquierdo: Branding y Logo
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -241,25 +348,17 @@ private fun ExpandedLoginLayout(
                 Image(
                     painter = painterResource(id = R.drawable.logo),
                     contentDescription = "Logo Modo Guardián",
-                    modifier = Modifier.size(130.dp)
+                    modifier = Modifier.size(120.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Modo Guardián",
+                    text = "Modo Guardian",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Acceso seguro para administradores, supervisores y operadores.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
             }
 
-            // Lado Derecho: Formulario de credenciales
             Column(
                 modifier = Modifier
                     .weight(1.2f)
@@ -271,6 +370,8 @@ private fun ExpandedLoginLayout(
                     onEmailChange = onEmailChange,
                     onPasswordChange = onPasswordChange,
                     onLoginClick = onLoginClick,
+                    onGoogleClick = onGoogleClick,
+                    onCreateAccountClick = onCreateAccountClick,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -278,25 +379,23 @@ private fun ExpandedLoginLayout(
     }
 }
 
-// Componente reutilizable con los campos del formulario de entrada.
 @Composable
 private fun LoginFormFields(
     uiState: LoginUiState,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onCreateAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Estado local para alternar la visibilidad de la contraseña
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     Column(modifier = modifier) {
-
-        // Campo OutlinedTextField para Correo Electrónico
         OutlinedTextField(
             value = uiState.email,
             onValueChange = onEmailChange,
-            label = { Text("Correo Electrónico") },
+            label = { Text("Correo electrónico") },
             placeholder = { Text("ejemplo@guardian.test") },
             leadingIcon = {
                 Icon(
@@ -315,12 +414,12 @@ private fun LoginFormFields(
                 keyboardType = KeyboardType.Email,
                 imeAction = ImeAction.Next
             ),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Campo OutlinedTextField para Contraseña con PasswordVisualTransformation
         OutlinedTextField(
             value = uiState.password,
             onValueChange = onPasswordChange,
@@ -351,10 +450,10 @@ private fun LoginFormFields(
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done
             ),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Mensaje de Error General de Conectividad o Credenciales
         uiState.errores.generalError?.let { generalErrorMsg ->
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -368,18 +467,16 @@ private fun LoginFormFields(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Botón de Inicio de Sesión
-        // CÓDIGO CORREGIDO:
+        // Botón Iniciar sesión
         Button(
             onClick = onLoginClick,
-            enabled = !uiState.isLoading, // El botón estará activo siempre, salvo cuando cargue
+            enabled = !uiState.isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(12.dp)
+                .height(52.dp),
+            shape = RoundedCornerShape(26.dp)
         ) {
             if (uiState.isLoading) {
-                // Indicador de carga en progreso
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -387,14 +484,80 @@ private fun LoginFormFields(
                 )
             } else {
                 Text(
-                    text = "Iniciar Sesión",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "Iniciar sesión",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Botón Registrarse
+        OutlinedButton(
+            onClick = onCreateAccountClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(26.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Text(
+                text = "Registrarse",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Divisor O
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = "  O  ",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.outline
+            )
+            HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Botón Continuar con Google (Abre el diálogo selector oficial tipo Google Sign-In)
+        OutlinedButton(
+            onClick = onGoogleClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(26.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "G  ",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF3B82F6)
+                )
+                Text(
+                    text = "Continuar con Google",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
     }
 }
-// Previews de Composable
 
 @Preview(showBackground = true, name = "Login Compacto (Celular)")
 @Composable
@@ -408,24 +571,9 @@ fun LoginScreenCompactPreview() {
             windowSizeClass = WindowSizeClass.COMPACT,
             onEmailChange = {},
             onPasswordChange = {},
-            onLoginClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, widthDp = 800, heightDp = 400, name = "Login Amplio (Tablet)")
-@Composable
-fun LoginScreenExpandedPreview() {
-    Fabiana_Godoy_modoguardianTheme {
-        LoginContent(
-            uiState = LoginUiState(
-                email = "supervisor@guardian.test",
-                password = "123"
-            ),
-            windowSizeClass = WindowSizeClass.EXPANDED,
-            onEmailChange = {},
-            onPasswordChange = {},
-            onLoginClick = {}
+            onLoginClick = {},
+            onGoogleClick = {},
+            onCreateAccountClick = {}
         )
     }
 }

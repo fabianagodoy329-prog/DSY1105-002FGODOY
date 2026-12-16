@@ -66,15 +66,17 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.example.fabiana_godoy_modoguardian.ui.components.ImagenInteligente
 import com.example.fabiana_godoy_modoguardian.ui.components.PremiumCard
+import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 import com.example.fabiana_godoy_modoguardian.viewmodel.UsuarioViewModel
 import java.io.File
 
-// Pantalla principal del Registro Integral con Cámara, Galería, Validaciones, DataStore, ROOM y Animaciones.
+// Pantalla principal de Creación de Cuenta / Registro Integral con Cámara, Galería, ROOM y Animaciones.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistroIntegralScreen(
     usuarioViewModel: UsuarioViewModel,
-    onNavigateToResumen: () -> Unit,
+    loginViewModel: LoginViewModel,
+    onNavigateToHome: () -> Unit,
     onNavigateToListado: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -348,19 +350,19 @@ fun RegistroIntegralScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Botón Registrar y ver Resumen (Guarda en ROOM)
+                // Botón Crear cuenta (Guarda en ROOM y establece sesión de usuario)
                 Button(
                     onClick = {
-                        usuarioViewModel.guardarEnRoom {
-                            onNavigateToResumen()
+                        usuarioViewModel.guardarEnRoom(loginViewModel) {
+                            onNavigateToHome()
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp)
                 ) {
-                    Text("Registrar y ver Resumen", style = MaterialTheme.typography.titleMedium)
+                    Text("Crear cuenta", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }

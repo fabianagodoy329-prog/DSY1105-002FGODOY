@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,16 +11,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -37,33 +42,17 @@ import androidx.compose.ui.unit.dp
 import com.example.fabiana_godoy_modoguardian.navigation.Routes
 import com.example.fabiana_godoy_modoguardian.ui.components.InsercodeBottomBar
 
-data class CamaraAsignada(
-    val id: String,
-    val nombre: String,
-    val zona: String,
-    val enLinea: Boolean,
-    val resolucion: String
-)
-
+// Pantalla de Cámaras en Vivo (Basada en el Mockup #3 de Insercode).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CamarasScreen(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val camaras = listOf(
-        CamaraAsignada("CAM-01", "Entrada Principal", "Zona Sur", true, "1080p HD"),
-        CamaraAsignada("CAM-02", "Perímetro Norte", "Zona Norte", true, "1080p HD"),
-        CamaraAsignada("CAM-03", "Bodega A", "Almacén Central", false, "720p HD"),
-        CamaraAsignada("CAM-04", "Estacionamiento", "Sector Este", true, "1080p HD"),
-        CamaraAsignada("CAM-05", "Pasillo B", "Ala Administrativa", true, "1080p HD"),
-        CamaraAsignada("CAM-06", "Puerta Trasera", "Acceso Logística", true, "720p HD")
-    )
-
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Monitoreo de Cámaras") },
+                title = { Text("Entrada Principal • En Vivo") },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -75,88 +64,129 @@ fun CamarasScreen(
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(camaras) { cam ->
-                CamaraCardItem(camara = cam)
+            // Visor de Cámara en vivo (Mockup)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Surface(
+                            color = Color(0xFFEF4444),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = " ● REC • EN VIVO • HD ",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Icon(
+                            imageVector = Icons.Default.Videocam,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = Color(0xFF10B981)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "INSERCODE CAM-01 • IR • AUTO",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF10B981)
+                        )
+                        Text(
+                            text = "00:14:37 • H.265 • 25FPS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Botones de Acción de Cámara (FOTO, PARAR, HABLAR, LUZ, FULL)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CamaraActionButton(icon = Icons.Default.CameraAlt, label = "FOTO")
+                CamaraActionButton(icon = Icons.Default.Stop, label = "PARAR", isRed = true)
+                CamaraActionButton(icon = Icons.Default.Mic, label = "HABLAR")
+                CamaraActionButton(icon = Icons.Default.FlashlightOn, label = "LUZ")
+                CamaraActionButton(icon = Icons.Default.Fullscreen, label = "FULL")
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Estado del Dispositivo
+            Text(
+                text = "ESTADO DEL DISPOSITIVO",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatusCard(title = "ESTADO", value = "En línea", sub = "● Seguro", modifier = Modifier.weight(1f))
+                StatusCard(title = "SEÑAL", value = "Excelente", sub = "📶 5G", modifier = Modifier.weight(1f))
+                StatusCard(title = "GRABACIÓN", value = "Nube + Local", sub = "🔒 Activa", modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun CamaraCardItem(camara: CamaraAsignada) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
+private fun CamaraActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, isRed: Boolean = false) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(
+            modifier = Modifier.size(56.dp),
+            shape = CircleShape,
+            color = if (isRed) Color(0xFFEF4444) else MaterialTheme.colorScheme.surfaceVariant
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = if (camara.enLinea) Color(0xFF10B981) else Color(0xFFEF4444),
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Text(
-                        text = if (camara.enLinea) "REC" else "OFFLINE",
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text(
-                    text = camara.resolucion,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(imageVector = icon, contentDescription = label, tint = if (isRed) Color.White else MaterialTheme.colorScheme.primary)
             }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Videocam,
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = camara.nombre,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "${camara.id} • ${camara.zona}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+@Composable
+private fun StatusCard(title: String, value: String, sub: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(text = title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(text = sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

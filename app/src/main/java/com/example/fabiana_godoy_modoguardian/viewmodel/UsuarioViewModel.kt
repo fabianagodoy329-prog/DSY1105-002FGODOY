@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fabiana_godoy_modoguardian.db.AppDatabase
 import com.example.fabiana_godoy_modoguardian.db.UsuarioEntity
+import com.example.fabiana_godoy_modoguardian.model.Role
+import com.example.fabiana_godoy_modoguardian.model.User
 import com.example.fabiana_godoy_modoguardian.model.UsuarioErrores
 import com.example.fabiana_godoy_modoguardian.model.UsuarioUiState
 import com.example.fabiana_godoy_modoguardian.repository.PreferencesManager
@@ -128,7 +130,7 @@ class UsuarioViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // Convierte el estado de UI actual en una entidad de ROOM y la inserta en la base de datos local.
-    fun guardarEnRoom(onExito: () -> Unit) {
+    fun guardarEnRoom(loginViewModel: LoginViewModel? = null, onExito: () -> Unit) {
         if (!validarFormulario()) return
 
         val state = _uiState.value
@@ -143,6 +145,13 @@ class UsuarioViewModel(application: Application) : AndroidViewModel(application)
 
         viewModelScope.launch {
             usuarioDao.insertar(entity)
+            loginViewModel?.setCurrentUser(
+                User(
+                    nombre = state.nombre.trim(),
+                    email = state.correo.trim(),
+                    role = Role.OPERADOR
+                )
+            )
             onExito()
         }
     }

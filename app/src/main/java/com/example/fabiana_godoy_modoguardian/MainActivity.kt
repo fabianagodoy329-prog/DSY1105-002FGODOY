@@ -114,11 +114,18 @@ fun ModoGuardianApp() {
             )
         }
 
-        // ruta de registro integral room + cámara + galería + datastore
+        // ruta de registro integral / crear cuenta
         composable(Routes.REGISTRO) {
             RegistroIntegralScreen(
                 usuarioViewModel = usuarioViewModel,
-                onNavigateToResumen = { navigationViewModel.navigateTo(Routes.RESUMEN) },
+                loginViewModel = loginViewModel,
+                onNavigateToHome = {
+                    navigationViewModel.navigateTo(
+                        route = Routes.HOME,
+                        popUpToRoute = Routes.LOGIN,
+                        inclusive = true
+                    )
+                },
                 onNavigateToListado = { navigationViewModel.navigateTo(Routes.LISTADO) }
             )
         }

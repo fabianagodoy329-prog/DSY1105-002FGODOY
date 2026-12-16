@@ -27,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -36,6 +35,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +48,7 @@ import com.example.fabiana_godoy_modoguardian.navigation.Routes
 import com.example.fabiana_godoy_modoguardian.ui.components.InsercodeBottomBar
 import com.example.fabiana_godoy_modoguardian.viewmodel.LoginViewModel
 
+// Pantalla de Perfil de Usuario con datos dinámicos del usuario registrado o logueado.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerfilScreen(
@@ -55,6 +57,16 @@ fun PerfilScreen(
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val loginState by loginViewModel.uiState.collectAsState()
+    val user = loginState.currentUser
+    val nombre = user?.nombre ?: "Fabiana Godoy"
+    val correo = user?.email ?: "fabiana.godoy@gmail.com"
+    val iniciales = if (nombre.isNotBlank()) {
+        nombre.split(" ").mapNotNull { it.firstOrNull()?.toString() }.take(2).joinToString("").uppercase()
+    } else {
+        "FG"
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -95,7 +107,7 @@ fun PerfilScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "FG",
+                            text = iniciales,
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White,
                             fontWeight = FontWeight.Bold
@@ -105,12 +117,12 @@ fun PerfilScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Fabiana Godoy",
+                        text = "$nombre — Guardián",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "guardian@insercode.cl",
+                        text = correo,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
