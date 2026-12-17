@@ -114,7 +114,7 @@ fun ModoGuardianApp() {
             )
         }
 
-        // ruta de registro integral / crear cuenta
+        // ruta de creación de cuenta (Registrarse)
         composable(Routes.REGISTRO) {
             RegistroIntegralScreen(
                 usuarioViewModel = usuarioViewModel,
@@ -126,7 +126,9 @@ fun ModoGuardianApp() {
                         inclusive = true
                     )
                 },
-                onNavigateToListado = { navigationViewModel.navigateTo(Routes.LISTADO) }
+                onNavigateBackToLogin = {
+                    navigationViewModel.navigateBack()
+                }
             )
         }
 
